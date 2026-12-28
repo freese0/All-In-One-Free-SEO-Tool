@@ -22,6 +22,8 @@ import { ShortcutsHelpHotkey } from "@/components/shell/shortcuts-help-hotkey";
 import { getUnreadCounts } from "@/lib/unread-counts";
 import { getUiMode } from "./settings/ui-actions";
 import { getThemePreference } from "./settings/theme-actions";
+import { getUiLanguage } from "./settings/ui-language-actions";
+import { UiTranslator } from "@/i18n/ui-translator";
 import { FeedbackDialog } from "@/components/support/feedback-dialog";
 import { appVersion } from "@/lib/app-version";
 import "./globals.css";
@@ -81,6 +83,7 @@ export default async function RootLayout({
   }
 
   const uiMode = await getUiMode();
+  const uiLang = await getUiLanguage();
 
   // Server-side embed detection. The proxy sees ?embed=1 in the
   // request URL and forwards it as an x-embed header (see
@@ -112,7 +115,7 @@ export default async function RootLayout({
 
   return (
     <html
-      lang="en"
+      lang={uiLang}
       suppressHydrationWarning
       data-ui-mode={uiMode}
       data-theme={theme}
@@ -187,6 +190,7 @@ export default async function RootLayout({
               </>
             )}
             <Toaster />
+            <UiTranslator lang={uiLang} />
             <ServiceWorkerRegister />
             <ClientErrorCapture />
             <ShortcutsHelpHotkey />

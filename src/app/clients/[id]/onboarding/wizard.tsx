@@ -23,6 +23,7 @@ import {
   type SaveBrandResult,
 } from "./actions";
 import { COUNTRIES } from "./countries";
+import { CLIENT_LANGUAGES } from "@/lib/languages";
 import { SURFACES, surfacesFor } from "@/lib/engagement-surfaces";
 import { AuditProgressBar } from "./audit-progress";
 
@@ -498,18 +499,11 @@ function TargetingStep({
             defaultValue={client.language}
             className="flex h-9 w-full rounded-md border border-white/10 bg-card/60 px-3 text-sm"
           >
-            <option value="en">English</option>
-            <option value="es">Spanish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-            <option value="hi">Hindi</option>
-            <option value="pt">Portuguese</option>
-            <option value="ja">Japanese</option>
-            <option value="ar">Arabic</option>
-            <option value="zh">Chinese</option>
-            <option value="it">Italian</option>
-            <option value="nl">Dutch</option>
-            <option value="ru">Russian</option>
+            {CLIENT_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.label}
+              </option>
+            ))}
           </select>
         </label>
       </div>

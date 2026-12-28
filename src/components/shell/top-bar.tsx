@@ -5,7 +5,9 @@ import { AiUsagePill } from "./ai-usage-pill";
 import { ProfileMenu } from "./profile-menu";
 import { NextStep } from "./next-step";
 import { ThemeToggle } from "./theme-toggle";
+import { LanguageToggle } from "./language-toggle";
 import { getUiMode } from "@/app/settings/ui-actions";
+import { getUiLanguage } from "@/app/settings/ui-language-actions";
 import type { ConnectedSources } from "@/lib/tool-needs";
 import type { ThemePreference } from "@/app/settings/theme-actions";
 
@@ -23,6 +25,7 @@ export async function TopBar({
   connected?: ConnectedSources;
 }) {
   const mode = await getUiMode();
+  const lang = await getUiLanguage();
   return (
     <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4">
       <MobileNav unreadByHref={unreadByHref} aiReady={aiReady} chatApp={chatApp} connected={connected} />
@@ -66,6 +69,7 @@ export async function TopBar({
             Search, the next-step banner, theme, notifications and the
             profile menu stay: each is either page-agnostic by nature or
             needed from anywhere. */}
+        <LanguageToggle lang={lang} />
         <ThemeToggle theme={theme} />
         <NotificationsBell />
         <ProfileMenu mode={mode} aiUsage={<AiUsagePill />} />

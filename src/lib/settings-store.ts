@@ -45,6 +45,8 @@ export type SettingKey =
   | "ui.mode"
   /** "light" | "dark" | "system" — defaults to "system". */
   | "ui.theme"
+  /** "en" | "vi" — interface language; defaults to "en". */
+  | "ui.lang"
   /** Autonomy level and guardrails for the agent. See lib/agent/autonomy.ts. */
   | "agent.settings"
   /** Model and effort for the Claude Code chats: see lib/task-chat/model.ts. */
