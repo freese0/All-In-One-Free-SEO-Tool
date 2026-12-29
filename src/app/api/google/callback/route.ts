@@ -5,6 +5,7 @@ import {
   fetchGoogleUserEmail,
   getGoogleClientCredentials,
   resolveRedirectUri,
+  requestOrigin,
 } from "@/lib/google-oauth";
 import { setSetting } from "@/lib/settings-store";
 import { encrypt } from "@/lib/crypto";
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   const clientIdMatch = state.match(/clientId:(\d+)/);
   const targetClientId = clientIdMatch ? Number(clientIdMatch[1]) : null;
 
-  const settingsUrl = new URL("/settings/google", req.nextUrl.origin);
+  const settingsUrl = new URL("/settings/google", requestOrigin(req));
 
   function popupResponse(payload: {
     ok: boolean;
@@ -135,7 +136,7 @@ export async function GET(req: NextRequest) {
 
     if (isPopup) return popupResponse({ ok: true, email });
     return NextResponse.redirect(
-      new URL(`/clients/${targetClientId}?google-connected=1`, req.nextUrl.origin),
+      new URL(`/clients/${targetClientId}?google-connected=1`, requestOrigin(req)),
     );
   }
 

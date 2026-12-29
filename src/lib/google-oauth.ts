@@ -118,6 +118,25 @@ export function resolveRedirectUri(req: {
 }
 
 /**
+ * Public origin of the request as the browser sees it.
+ *
+ * `req.nextUrl.origin` is the standalone server's own bind address when the
+ * app runs behind a reverse proxy — it reports https://0.0.0.0:3000, and a
+ * redirect built on it sends the browser nowhere. Read the forwarded
+ * host headers the same way resolveRedirectUri does.
+ */
+export function requestOrigin(req: {
+  headers: { get(name: string): string | null };
+  nextUrl: { origin: string };
+}): string {
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  if (!host) return req.nextUrl.origin;
+  const proto =
+    (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() || "http";
+  return `${proto}://${host}`;
+}
+
+/**
  * Same logic as `resolveRedirectUri` but for server components that
  * only have access to Next.js's `headers()` API (no NextRequest).
  * Used by /settings/google to display the URI a user must register.

@@ -4,6 +4,7 @@ import {
   GOOGLE_ADS_SCOPE,
   getGoogleClientCredentials,
   resolveRedirectUri,
+  requestOrigin,
 } from "@/lib/google-oauth";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(
       new URL(
         "/settings/google?error=no-credentials",
-        req.nextUrl.origin,
+        requestOrigin(req),
       ),
     );
   }

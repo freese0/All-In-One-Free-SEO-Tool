@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { parseInspectionResponse, parseSitemaps } from "./google-oauth";
+import { parseInspectionResponse, parseSitemaps, requestOrigin } from "./google-oauth";
 
 const url = "https://x.example/tape?colour=brown";
 
@@ -109,5 +109,34 @@ describe("sitemaps", () => {
 
   it("throws on a shape it does not recognise", () => {
     expect(() => parseSitemaps({ sitemap: "nope" })).toThrow();
+  });
+});
+
+describe("requestOrigin", () => {
+  const make = (headers: Record<string, string>) => ({
+    headers: new Headers(headers),
+    nextUrl: { origin: "https://0.0.0.0:3000" },
+  });
+
+  it("uses the public host instead of the bind address nextUrl reports", () => {
+    expect(
+      requestOrigin(make({ host: "seo.hagi.io.vn", "x-forwarded-proto": "https" })),
+    ).toBe("https://seo.hagi.io.vn");
+  });
+
+  it("prefers x-forwarded-host and the first forwarded proto", () => {
+    expect(
+      requestOrigin(
+        make({
+          host: "127.0.0.1:8091",
+          "x-forwarded-host": "seo.hagi.io.vn",
+          "x-forwarded-proto": "https, http",
+        }),
+      ),
+    ).toBe("https://seo.hagi.io.vn");
+  });
+
+  it("falls back to nextUrl.origin when no Host header is present", () => {
+    expect(requestOrigin(make({}))).toBe("https://0.0.0.0:3000");
   });
 });
