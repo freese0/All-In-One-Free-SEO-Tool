@@ -46,7 +46,12 @@ function isSkipped(el: Element | null): boolean {
   return false;
 }
 
-function installTranslator(dictionary: Map<string, string>): () => void {
+type ViPattern = { pattern: RegExp; replace: string };
+
+function installTranslator(
+  dictionary: Map<string, string>,
+  patterns: ViPattern[],
+): () => void {
   const translateTextNode = (node: Text) => {
     const parent = node.parentElement;
     if (!parent || isSkipped(parent)) return;
@@ -54,7 +59,15 @@ function installTranslator(dictionary: Map<string, string>): () => void {
     if (!raw) return;
     const trimmed = raw.trim();
     if (!trimmed || trimmed.length > 400) return;
-    const replacement = dictionary.get(normalise(trimmed));
+    let replacement = dictionary.get(normalise(trimmed));
+    if (!replacement) {
+      for (const p of patterns) {
+        if (p.pattern.test(trimmed)) {
+          replacement = trimmed.replace(p.pattern, p.replace);
+          break;
+        }
+      }
+    }
     if (!replacement || replacement === trimmed) return;
     const start = raw.indexOf(trimmed);
     node.nodeValue =
@@ -149,7 +162,7 @@ export function UiTranslator({ lang }: { lang: string }) {
       const dictionary = new Map(
         Object.entries(mod.VI_DICTIONARY).map(([en, vi]) => [normalise(en), vi]),
       );
-      cleanup = installTranslator(dictionary);
+      cleanup = installTranslator(dictionary, mod.VI_PATTERNS ?? []);
     })();
 
     return () => {

@@ -143,7 +143,54 @@ const VI_MANUAL: Record<string, string> = {
   "Add client": "Thêm khách hàng",
   "Add a new client": "Thêm khách hàng mới",
   "Add your first client": "Thêm khách hàng đầu tiên",
+
+  // Install-health banner on the dashboard: strings built in JS/TS, which the
+  // TSX text-node scan never saw (JSX expressions, ternary literals, lib/).
+  "Work is being found but not finished": "Có việc được phát hiện nhưng chưa hoàn thành",
+  "Some of this install is not working": "Một số phần của bản cài này đang lỗi",
+  Checked: "Kiểm tra lúc",
+  "at an unknown time": "không rõ lúc nào",
+  "Set what the agent may do": "Đặt quyền cho agent",
+  "Set up a rank source": "Thiết lập nguồn thứ hạng",
+  "Review and apply": "Xem lại và áp dụng",
+  "Search Console is the best source and is free for sites you own. Failing that, rank checks need a self-hosted SearXNG (one command: docker compose --profile searxng up -d) or a Brave key — Google and Bing block direct automated requests, so the headless browser fallback returns a CAPTCHA rather than results.":
+    "Search Console là nguồn tốt nhất và miễn phí cho site bạn sở hữu. Nếu không có, kiểm tra thứ hạng cần SearXNG tự host (một lệnh: docker compose --profile searxng up -d) hoặc khoá Brave — Google và Bing chặn request tự động trực tiếp, nên trình duyệt headless chỉ trả về CAPTCHA thay vì kết quả.",
 };
+
+/** Câu có số/chèn động (template string) — khớp theo mẫu, thay bằng $1, $2… */
+export const VI_PATTERNS: { pattern: RegExp; replace: string }[] = [
+  {
+    pattern: /^(\d+) open tasks?, and nothing finished in (\d+) days$/,
+    replace: "$1 công việc đang mở, chưa hoàn thành việc nào trong $2 ngày",
+  },
+  { pattern: /^, and (\d+) more$/, replace: ", và $1 mục nữa" },
+  {
+    pattern:
+      /^(\d+) agent runs? have happened and (\d+) changes? (?:has|have) been applied and verified\. Finding work is not the same as doing it\.$/,
+    replace:
+      "$1 lần agent chạy và $2 thay đổi đã được áp dụng và xác minh. Phát hiện ra việc không giống như làm xong việc.",
+  },
+  {
+    pattern: /^(\d+) keywords? tracked, no positions recorded in (\d+) days$/,
+    replace: "$1 từ khoá đang theo dõi, chưa ghi nhận thứ hạng nào trong $2 ngày",
+  },
+  {
+    pattern: /^Only (\d+) of (\d+) tracked keywords have a recent position$/,
+    replace: "Chỉ $1/$2 từ khoá đang theo dõi có thứ hạng gần đây",
+  },
+  {
+    pattern:
+      /^(\d+)% of your list has a reading from the last (\d+) days, and (\d+) keywords? (?:has|have) never been checked at all\. The rest show an empty graph rather than an error\. Search Console is the best source.*$/,
+    replace:
+      "$1% danh sách của bạn có số liệu trong $2 ngày qua, và $3 từ khoá chưa từng được kiểm tra. Phần còn lại hiển thị biểu đồ trống chứ không báo lỗi. Search Console là nguồn tốt nhất và miễn phí cho site bạn sở hữu. Nếu không có, kiểm tra thứ hạng cần SearXNG tự host (một lệnh: docker compose --profile searxng up -d) hoặc khoá Brave — Google và Bing chặn request tự động trực tiếp, nên trình duyệt headless chỉ trả về CAPTCHA thay vì kết quả.",
+  },
+  {
+    pattern:
+      /^(\d+)% of your list has a reading from the last (\d+) days\. The rest show an empty graph rather than an error\. Search Console is the best source.*$/,
+    replace:
+      "$1% danh sách của bạn có số liệu trong $2 ngày qua. Phần còn lại hiển thị biểu đồ trống chứ không báo lỗi. Search Console là nguồn tốt nhất và miễn phí cho site bạn sở hữu. Nếu không có, kiểm tra thứ hạng cần SearXNG tự host (một lệnh: docker compose --profile searxng up -d) hoặc khoá Brave — Google và Bing chặn request tự động trực tiếp, nên trình duyệt headless chỉ trả về CAPTCHA thay vì kết quả.",
+  },
+];
 
 export const VI_DICTIONARY: Record<string, string> = {
   ...VI_AUTO,
